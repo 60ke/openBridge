@@ -1,243 +1,74 @@
 # OpenBridge
 
-[Getting started (中文)](https://60ke.github.io/openBridge/) · [中文说明](./README.zh-CN.md)
+**English** · [简体中文](./README.zh-CN.md)
 
-OpenBridge is a local browser bridge for AI agents. It lets MCP-capable clients and Codex-style skills control the user's real Chrome browser through a local daemon and a Chrome extension.
+OpenBridge lets your AI agent operate the Chrome browser you use every day. Install the extension in the profile where you’re signed in, and your agent can open your project board, read your tasks, click buttons, and fill out forms using your existing website session. You can also give the agent permission to run JavaScript on the page.
 
-## What It Does
+[Install the Chrome extension](https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh) · [Product page and setup guide (中文)](https://60ke.github.io/openBridge/)
 
-OpenBridge provides a Kimi WebBridge-like architecture:
+## Make your first browser request
 
-```text
-AI client / MCP client / Codex skill
-        |
-        | stdio MCP or local HTTP API
-        v
-OpenBridge daemon
-        |
-        | ws://127.0.0.1:10087/bridge
-        v
-OpenBridge Chrome extension
-        |
-        v
-User's real Chrome tabs
-```
+1. **Install the extension** in your usual Chrome profile. Keep Chrome open so the extension can connect.
+2. **Start the local service** on the same computer. On macOS or Linux with Bash, Node.js 22, and npm, run the following command. The installer builds OpenBridge, starts the daemon in the background, and installs the `openbridge-webbridge` skill for Codex. [View the installer](./install.sh)
 
-The daemon is long-running, while `openbridge mcp` is a lightweight stdio shim that attaches to the daemon. This allows one browser connection to be reused by multiple local AI sessions.
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash
+   ```
 
-## Features
+3. **Check the connection.** Click OpenBridge in the Chrome toolbar. The popup should show **Connected to local daemon** and **Authorized**.
+4. **Ask your agent to open a page.** Start a new Codex chat. For a client that uses MCP over stdio, first copy the **Optional MCP config** printed by the installer into the client’s local MCP settings and reload the client. Then send this request:
 
-- Real Chrome tab control through a browser extension
-- Automatic extension authorization after first connection
-- Local-only daemon and API
-- MCP stdio support
-- Codex-style skill support through the local HTTP API
-- Tab creation, navigation, selection, listing, and closing
-- Session-based tab groups with color labels
-- Accessibility snapshots with stable refs
-- Click, coordinate click, fill, type, key input, and shortcuts
-- Screenshot, PDF export, file upload
-- Network event observation
-- Pause control and optional JavaScript execution permission
+   > Use OpenBridge to open https://example.com in a new tab and tell me the page title.
 
-## Install
+   Chrome should open the tab, and the agent should return **Example Domain**. This check works with JavaScript execution turned off.
 
-> **Security note:** The quick install script below is convenient, but you should
-> review it before running. You can also follow the manual steps to clone and
-> inspect the code.
+## Try it on your own pages
 
-Chrome extension:
+| Task | What to ask your agent |
+| --- | --- |
+| Read a signed-in page | “Open my project board at the URL below and list the tasks assigned to me.” Use the Chrome profile where you signed in. If the session has expired, sign in again and ask the agent to continue. |
+| Fill a form | “Fill in the event form using these details and stop before submitting so I can review it.” |
+| Capture a page | “Open this report, wait for the table to load, and export the page as a PDF.” Screenshots are also supported. |
+| Run JavaScript | In the popup, enable **Allow JavaScript Execution**, then ask: “On the example.com tab, use `browser_evaluate` to run `document.title` and return the result.” This permission is off by default. |
 
-- [Install OpenBridge from the Chrome Web Store](https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh)
+The agent can also find and group tabs, inspect accessibility snapshots, send keyboard shortcuts, upload files, and observe network events. Use **Pause AI Control** in the extension popup to pause browser operations. [Browser tools and arguments](./skills/openbridge-webbridge/SKILL.md.template) · [Privacy policy](./PRIVACY.md)
 
-Quick network install:
+## Connection and troubleshooting
+
+The Chrome extension connects to a daemon on your computer. The Codex skill sends commands through its local HTTP API. MCP clients launch a stdio adapter that connects to the same daemon. The default WebSocket and HTTP ports are `10087` and `10088`, both on `127.0.0.1`.
+
+If the popup shows **Disconnected**, keep Chrome open and run the following from the default installation directory. Use `start` if the daemon is stopped, or `doctor` to diagnose a connection problem.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash
-```
-
-NPM package:
-
-```bash
-npm install -g @openbridge-org/daemon
-openbridge start
-```
-
-Install into a custom directory:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | \
-  OPENBRIDGE_INSTALL_DIR="$HOME/.openbridge/repo" bash
-```
-
-Manual installation (review code before running):
-
-```bash
-git clone https://github.com/60ke/openBridge.git
-cd openBridge
-pnpm install
-pnpm build
-# Start the daemon
-node packages/daemon/dist/cli/index.js serve
-```
-
-The installer will:
-
-- install dependencies and build the daemon, shared package, and extension
-- start the OpenBridge daemon in the background
-- install the `openbridge-webbridge` skill for Codex-style clients
-- print the Chrome extension loading path
-- keep MCP available as an optional standard interface
-
-Then load the unpacked Chrome extension from:
-
-```text
-packages/extension/.output/chrome-mv3
-```
-
-Open `chrome://extensions`, enable Developer Mode, choose **Load unpacked**, and select the directory above.
-
-If you prefer the published extension, install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh) instead of loading the unpacked build.
-
-After the daemon and extension are both running, the extension authorizes automatically. The popup should show `Authorized`. Codex can then use the installed skill to call `http://127.0.0.1:10088/command` directly, without requiring OpenBridge to appear in an MCP server list.
-
-Installer options:
-
-```bash
-./install.sh --no-skill
-./install.sh --no-start
-```
-
-The network installer accepts the same options:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash -s -- --no-start
-```
-
-## Useful Commands
-
-```bash
-node packages/daemon/dist/cli/index.js start
-node packages/daemon/dist/cli/index.js stop
-node packages/daemon/dist/cli/index.js restart
-node packages/daemon/dist/cli/index.js logs --follow
-node packages/daemon/dist/cli/index.js serve
-node packages/daemon/dist/cli/index.js mcp
+cd "$HOME/.openbridge/repo"
 node packages/daemon/dist/cli/index.js status
-node packages/daemon/dist/cli/index.js doctor
-node packages/daemon/dist/cli/index.js reset-pairing
 ```
 
-## Local API
+From the same directory, use `node packages/daemon/dist/cli/index.js logs --follow` to watch the daemon log. The CLI also accepts `stop`, `restart`, and `reset-pairing`.
 
-The daemon exposes a local HTTP API on `127.0.0.1:10088` by default. If that port is occupied, OpenBridge automatically uses the next available port and writes the active runtime state to `.openbridge-data/runtime.json`.
-
-Health check:
+For scripts, read the active HTTP port from the running installation. From that same directory:
 
 ```bash
-API_PORT="$(node -e "const fs=require('fs'); let p=10088; try { p=JSON.parse(fs.readFileSync('.openbridge-data/runtime.json','utf8')).apiPort || p } catch {} console.log(p)")"
-curl -s "http://127.0.0.1:${API_PORT}/health"
-```
-
-Run a browser command:
-
-```bash
-API_PORT="$(node -e "const fs=require('fs'); let p=10088; try { p=JSON.parse(fs.readFileSync('.openbridge-data/runtime.json','utf8')).apiPort || p } catch {} console.log(p)")"
-curl -s -X POST "http://127.0.0.1:${API_PORT}/command" \
+API_PORT="$(node -p "require('./.openbridge-data/runtime.json').apiPort")"
+curl -fsS "http://127.0.0.1:${API_PORT}/health"
+curl -fsS "http://127.0.0.1:${API_PORT}/command" \
   -H 'Content-Type: application/json' \
   -d '{"toolName":"browser_list_tabs","args":{}}'
 ```
 
-## MCP Config
-
-The default smooth path is `skill + daemon local API`. MCP is still supported as a standard integration surface.
-
-Example config is in [openbridge-mcp-config.example.json](./openbridge-mcp-config.example.json).
-
-```json
-{
-  "mcpServers": {
-    "openbridge": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/openBridge/packages/daemon/dist/cli/index.js",
-        "mcp"
-      ]
-    }
-  }
-}
-```
-
-## Client Usage
-
-OpenBridge can be used in two ways:
-
-- `skill + local API`: the smooth default path for Codex-style clients
-- `MCP stdio`: the standard path for clients that expect an MCP server entry
-
-### Codex
-
-Codex is the primary default flow. After `install.sh`, OpenBridge installs the `openbridge-webbridge` skill into the local Codex skills directory. Once the daemon is running and the extension is connected, Codex can use the skill to call `http://127.0.0.1:10088/command` directly. The same path also fits Codex-style agent workflows that prefer local skills over MCP registration.
-
-### Claude Code
-
-Claude Code can use OpenBridge in either mode:
-
-- preferred: install the OpenBridge skill and let Claude Code call the local API
-- optional: add the MCP config shown above if you want OpenBridge to appear as a standard MCP server
-
-### OpenCode
-
-If OpenCode supports local MCP server configuration, use the `openbridge mcp` entry from the MCP example. If your OpenCode workflow supports Codex-style local skills or shell-driven helpers, you can also call the local API directly.
-
-### Kimi
-
-Kimi itself already ships its own WebBridge stack. OpenBridge is not meant to replace Kimi's built-in browser bridge inside the Kimi product. The intended comparison is architectural: OpenBridge follows a similar `daemon + extension + local API` model, but as an open project.
-
-### CloudCode / Other MCP Clients
-
-For any client that only knows how to consume MCP servers, use the MCP config and point it at:
+## Install from source
 
 ```bash
-node /absolute/path/to/openBridge/packages/daemon/dist/cli/index.js mcp --api-port 10088
+git clone https://github.com/60ke/openBridge.git
+cd openBridge
+./install.sh
 ```
 
-For any client that can run local shell commands or use local skills, the local API path is usually the smoother option.
+Use `--no-skill` to skip skill installation or `--no-start` to skip starting the daemon. The network installer also accepts `OPENBRIDGE_INSTALL_DIR`. Choose a dedicated directory because reinstalling replaces its contents.
 
-## Browser Tools
+To develop the extension, run `pnpm install`, `pnpm typecheck`, and `pnpm build` from the repository root. In `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `packages/extension/.output/chrome-mv3`. Reload the extension after rebuilding.
 
-OpenBridge currently supports:
-
-```text
-browser_list_tabs
-browser_new_tab
-browser_select_tab
-browser_navigate
-browser_snapshot
-browser_click
-browser_mouse_click
-browser_fill
-browser_type
-browser_key_type
-browser_send_keys
-browser_screenshot
-browser_evaluate
-browser_close_tab
-browser_close_session
-browser_find_tab
-browser_upload
-browser_save_as_pdf
-browser_network
-```
-
-## Security Model
-
-- The daemon binds to loopback only.
-- The extension connects only to the local daemon.
-- Browser control can be paused from the extension popup.
-- `browser_evaluate` is disabled by default and must be explicitly enabled.
-- Pairing tokens are local machine state and should not be committed.
-- `.openbridge-data/` is ignored by Git.
+For a daemon-only installation via npm, use `npm install -g @openbridge-org/daemon` and run `openbridge serve` in a terminal. The Chrome extension and your client connection are set up separately.
 
 ## Roadmap / TODO
 
@@ -257,17 +88,3 @@ browser_network
 ## Design Acknowledgments
 
 OpenBridge's three-layer architecture (daemon + extension + local API) follows the proven model pioneered by [Kimi WebBridge](https://kimi.moonshot.cn) (Moonshot AI). Key design influences include session management patterns inspired by [CodeX](https://codex.openai.com) (OpenAI) and the tool-registry approach from Kimi WebBridge. OpenBridge builds on these concepts as an independent open-source project.
-
-## Development
-
-```bash
-pnpm install
-pnpm typecheck
-pnpm build
-```
-
-Reload the unpacked extension after rebuilding:
-
-```text
-packages/extension/.output/chrome-mv3
-```

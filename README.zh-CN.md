@@ -1,242 +1,74 @@
 # OpenBridge
 
-[产品主页与使用指南](https://60ke.github.io/openBridge/) · [English README](./README.md)
+[English](./README.md) · **简体中文**
 
-OpenBridge 是一个本地浏览器桥接项目，用来让 AI Agent 控制用户真实的 Chrome 浏览器。它同时支持 MCP 客户端，也支持类似 Kimi WebBridge 的 skill + 本地 HTTP API 调用方式。
+OpenBridge 让 AI 直接操作你日常使用的 Chrome。把扩展装在平时登录网站的 Chrome 个人资料里，AI 就能沿用已有的登录状态，打开项目看板、读取分配给你的任务，也能点击按钮、填写表单。需要处理页面数据时，你还可以授权 AI 在网页中执行 JavaScript。
 
-## 它能做什么
+[安装 Chrome 扩展](https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh) · [产品主页与使用指南](https://60ke.github.io/openBridge/)
 
-OpenBridge 采用类似 Kimi WebBridge 的三层架构：
+## 第一次用 AI 操作浏览器
 
-```text
-AI 客户端 / MCP 客户端 / Codex skill
-        |
-        | stdio MCP 或本地 HTTP API
-        v
-OpenBridge daemon
-        |
-        | ws://127.0.0.1:10087/bridge
-        v
-OpenBridge Chrome 扩展
-        |
-        v
-用户真实 Chrome 标签页
-```
+1. **安装扩展。** 在你常用的 Chrome 个人资料中安装 OpenBridge，保持浏览器打开。
+2. **启动本机服务。** 在同一台 macOS 或 Linux 电脑上准备好 Bash、Node.js 22 和 npm，然后在终端运行下面的命令。安装程序会构建 OpenBridge、在后台启动服务，并为 Codex 安装 `openbridge-webbridge` 技能。[查看安装脚本](./install.sh)
 
-daemon 是长期运行的本地服务，`openbridge mcp` 是一个轻量的 stdio MCP shim，会连接到已经运行的 daemon。这样一个浏览器连接可以被多个本地 AI 会话复用。
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash
+   ```
 
-## 功能
+3. **确认连接。** 点击 Chrome 工具栏里的 OpenBridge 图标。弹窗显示 **Connected to local daemon** 和 **Authorized**，表示浏览器已连上本机服务并完成授权。
+4. **让 AI 打开一个网页。** 在 Codex 里新开对话。如果你使用通过 stdio 接入 MCP 的客户端，先把安装程序输出的 **Optional MCP config** 加入客户端的本地 MCP 配置，重新加载客户端。然后发送下面这句话：
 
-- 通过 Chrome 扩展控制真实浏览器标签页
-- 首次连接后自动授权，日常无需手动点击 Pair
-- 只监听本机回环地址
-- 支持 MCP stdio
-- 支持通过本地 HTTP API 给 Codex-style skill 使用
-- 创建、导航、选择、列出、关闭标签页
-- 基于 session 的标签组和颜色区分
-- 可引用节点的页面可访问性快照
-- 点击、坐标点击、填写、输入、按键和快捷键
-- 截图、导出 PDF、上传文件
-- 网络请求事件观察
-- Popup 中暂停控制，以及可选 JavaScript 执行权限
+   > 用 OpenBridge 在新标签页打开 https://example.com，告诉我网页标题。
 
-## 安装
+   如果 Chrome 打开了网页，AI 回答 **Example Domain**，就完成了第一次操作。这个例子在 JavaScript 执行权限关闭时也能运行。
 
-> **安全提示：** 下方的快速安装脚本很方便，但建议先审查脚本内容再执行。
-> 你也可以使用手动安装步骤，先 clone 仓库审查代码。
+## 在自己的网页上试一试
 
-Chrome 扩展：
+| 想做什么 | 可以这样告诉 AI |
+| --- | --- |
+| 读取已登录的页面 | “用下面的网址打开我的项目看板，列出分配给我的任务。”扩展需要装在已登录该网站的 Chrome 个人资料中。若登录已过期，在浏览器中重新登录后让 AI 继续。 |
+| 填写表单 | “用这些信息填写活动报名表，填好后停在提交前，等我检查。” |
+| 保存网页 | “打开这份报告，等表格加载完成后，把页面导出为 PDF。”也可以让 AI 截取页面。 |
+| 执行 JavaScript | 在扩展弹窗开启 **Allow JavaScript Execution**，再告诉 AI：“在刚才的 example.com 标签页调用 `browser_evaluate`，执行 `document.title` 并返回结果。”这项权限默认关闭。 |
 
-- [从 Chrome Web Store 安装 OpenBridge](https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh)
+AI 还可以查找标签页、按任务分组、读取页面的无障碍快照、发送快捷键、上传文件和观察网络请求。需要暂停时，打开扩展弹窗里的 **Pause AI Control**。[浏览器工具及参数](./skills/openbridge-webbridge/SKILL.md.template) · [隐私政策](./PRIVACY.md)
 
-推荐直接走网络安装：
+## 连接方式与排查
+
+Chrome 扩展连接运行在你电脑上的 OpenBridge 服务。Codex 技能通过本地 HTTP API 发送操作指令；MCP 客户端则启动一个 stdio 适配器，连接同一服务。WebSocket 默认端口为 `10087`，HTTP 默认端口为 `10088`，都监听 `127.0.0.1`。
+
+如果扩展弹窗显示 **Disconnected**，请保持 Chrome 打开，在默认安装目录中检查服务状态。如果服务已停止，把下面命令中的 `status` 换成 `start`。需要查看连接诊断时换成 `doctor`。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash
-```
-
-NPM 包：
-
-```bash
-npm install -g @openbridge-org/daemon
-openbridge start
-```
-
-如果想安装到自定义目录：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | \
-  OPENBRIDGE_INSTALL_DIR="$HOME/.openbridge/repo" bash
-```
-
-手动安装（先审查代码再执行）：
-
-```bash
-git clone https://github.com/60ke/openBridge.git
-cd openBridge
-pnpm install
-pnpm build
-# 启动 daemon
-node packages/daemon/dist/cli/index.js serve
-```
-
-安装脚本会：
-
-- 安装依赖并构建 daemon、shared 包和扩展
-- 在后台启动 OpenBridge daemon
-- 为 Codex-style 客户端安装 `openbridge-webbridge` skill
-- 输出 Chrome 扩展加载路径
-- 保留 MCP 作为可选标准接口
-
-然后在 Chrome 里加载 unpacked extension：
-
-```text
-packages/extension/.output/chrome-mv3
-```
-
-打开 `chrome://extensions`，开启开发者模式，选择 **Load unpacked**，然后选择上面的目录。
-
-如果想使用已发布版本，也可以直接从 [Chrome Web Store](https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh) 安装，不需要加载本地 unpacked build。
-
-daemon 和扩展都启动后，扩展会自动授权连接。Popup 里应该显示 `Authorized`。之后 Codex 可以通过已安装的 skill 直接调用 `http://127.0.0.1:10088/command`，不要求 OpenBridge 一定出现在 MCP 服务列表里。
-
-安装脚本参数：
-
-```bash
-./install.sh --no-skill
-./install.sh --no-start
-```
-
-网络安装同样支持这些参数：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash -s -- --no-start
-```
-
-## 常用命令
-
-```bash
-node packages/daemon/dist/cli/index.js start
-node packages/daemon/dist/cli/index.js stop
-node packages/daemon/dist/cli/index.js restart
-node packages/daemon/dist/cli/index.js logs --follow
-node packages/daemon/dist/cli/index.js serve
-node packages/daemon/dist/cli/index.js mcp
+cd "$HOME/.openbridge/repo"
 node packages/daemon/dist/cli/index.js status
-node packages/daemon/dist/cli/index.js doctor
-node packages/daemon/dist/cli/index.js reset-pairing
 ```
 
-## 本地 API
+在同一目录运行 `node packages/daemon/dist/cli/index.js logs --follow` 可查看实时日志。命令行也支持 `stop`、`restart` 和 `reset-pairing`。
 
-daemon 默认在 `127.0.0.1:10088` 暴露本地 HTTP API。如果端口被占用，OpenBridge 会自动使用下一个可用端口，并把实际运行状态写入 `.openbridge-data/runtime.json`。
-
-健康检查：
+如果要编写脚本，可以在同一目录读取当前服务实际使用的 HTTP 端口，检查健康状态并列出标签页。
 
 ```bash
-API_PORT="$(node -e "const fs=require('fs'); let p=10088; try { p=JSON.parse(fs.readFileSync('.openbridge-data/runtime.json','utf8')).apiPort || p } catch {} console.log(p)")"
-curl -s "http://127.0.0.1:${API_PORT}/health"
-```
-
-执行浏览器命令：
-
-```bash
-API_PORT="$(node -e "const fs=require('fs'); let p=10088; try { p=JSON.parse(fs.readFileSync('.openbridge-data/runtime.json','utf8')).apiPort || p } catch {} console.log(p)")"
-curl -s -X POST "http://127.0.0.1:${API_PORT}/command" \
+API_PORT="$(node -p "require('./.openbridge-data/runtime.json').apiPort")"
+curl -fsS "http://127.0.0.1:${API_PORT}/health"
+curl -fsS "http://127.0.0.1:${API_PORT}/command" \
   -H 'Content-Type: application/json' \
   -d '{"toolName":"browser_list_tabs","args":{}}'
 ```
 
-## MCP 配置
-
-默认的顺滑体验走 `skill + daemon local API`。MCP 仍然保留，作为标准开放接口。
-
-示例配置见 [openbridge-mcp-config.example.json](./openbridge-mcp-config.example.json)。
-
-```json
-{
-  "mcpServers": {
-    "openbridge": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/openBridge/packages/daemon/dist/cli/index.js",
-        "mcp"
-      ]
-    }
-  }
-}
-```
-
-## 不同客户端怎么用
-
-OpenBridge 有两条接入路径：
-
-- `skill + local API`：默认、最顺滑的路径
-- `MCP stdio`：标准 MCP 路径
-
-### Codex
-
-Codex 是默认主路径。执行 `install.sh` 后，OpenBridge 会把 `openbridge-webbridge` skill 安装到本地 Codex skills 目录。daemon 运行且扩展连上后，Codex 可以直接通过 skill 调用 `http://127.0.0.1:10088/command`。这条路径也适合偏好本地 skill 而不是 MCP 注册的 Codex-style agent 工作流。
-
-### Claude Code
-
-Claude Code 两种方式都可以：
-
-- 推荐：安装 OpenBridge skill，让 Claude Code 直接调本地 API
-- 可选：使用上面的 MCP 配置，把 OpenBridge 作为一个标准 MCP server 接进去
-
-### OpenCode
-
-如果 OpenCode 支持本地 MCP server 配置，就直接使用上面的 `openbridge mcp` 配置。如果你的 OpenCode 工作流也支持本地 skill、shell helper 或直接调本地 HTTP 服务，那也可以直接走 local API。
-
-### Kimi
-
-Kimi 自己已经带了官方 WebBridge。OpenBridge 不是拿来替换 Kimi 产品内置桥接器的，而是一个开源实现，架构上采用了类似的 `daemon + extension + local API` 路线。
-
-### CloudCode / 其他 MCP 客户端
-
-如果某个客户端只支持 MCP server，那就使用 MCP 配置，指向：
+## 从源码安装与开发
 
 ```bash
-node /absolute/path/to/openBridge/packages/daemon/dist/cli/index.js mcp --api-port 10088
+git clone https://github.com/60ke/openBridge.git
+cd openBridge
+./install.sh
 ```
 
-如果某个客户端支持本地 shell 或 skill，那么通常 `local API` 这条线会更顺滑。
+使用 `--no-skill` 可以跳过技能安装，使用 `--no-start` 可以跳过服务启动。网络安装还支持用 `OPENBRIDGE_INSTALL_DIR` 指定安装目录。请使用专门的目录，重新安装会替换其中的内容。
 
-## 浏览器工具
+开发扩展时，在仓库根目录依次运行 `pnpm install`、`pnpm typecheck` 和 `pnpm build`。打开 `chrome://extensions`，开启**开发者模式**，选择**加载已解压的扩展程序**，指向 `packages/extension/.output/chrome-mv3`。重新构建后，在扩展管理页点击重新加载。
 
-当前支持：
-
-```text
-browser_list_tabs
-browser_new_tab
-browser_select_tab
-browser_navigate
-browser_snapshot
-browser_click
-browser_mouse_click
-browser_fill
-browser_type
-browser_key_type
-browser_send_keys
-browser_screenshot
-browser_evaluate
-browser_close_tab
-browser_close_session
-browser_find_tab
-browser_upload
-browser_save_as_pdf
-browser_network
-```
-
-## 安全模型
-
-- daemon 只绑定本机回环地址。
-- 扩展只连接本地 daemon。
-- 可以在扩展 Popup 中暂停 AI 控制。
-- `browser_evaluate` 默认关闭，需要用户显式开启。
-- 配对 token 是本机运行态，不应该提交到仓库。
-- `.openbridge-data/` 已加入 Git 忽略。
+如果只想通过 npm 安装本机服务，可以运行 `npm install -g @openbridge-org/daemon`，然后在终端运行 `openbridge serve`。Chrome 扩展和客户端连接需要单独配置。
 
 ## Roadmap / TODO
 
@@ -256,17 +88,3 @@ browser_network
 ## 设计致谢
 
 OpenBridge 的三层架构（守护进程 + 扩展 + 本地 API）借鉴了 [Kimi WebBridge](https://kimi.moonshot.cn)（月之暗面）已验证的成熟模型。会话管理和标签租约（Tab Leases）等设计参考了 [CodeX](https://codex.openai.com)（OpenAI），工具注册表模式参考了 Kimi WebBridge。OpenBridge 在这些设计理念的基础上，作为一个独立的开源项目进行实现。
-
-## 开发
-
-```bash
-pnpm install
-pnpm typecheck
-pnpm build
-```
-
-重新构建后，需要重新加载 unpacked extension：
-
-```text
-packages/extension/.output/chrome-mv3
-```
