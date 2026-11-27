@@ -1,6 +1,6 @@
 # OpenBridge
 
-[中文说明](./README.zh-CN.md)
+[Getting started (中文)](https://60ke.github.io/openBridge/) · [中文说明](./README.zh-CN.md)
 
 OpenBridge is a local browser bridge for AI agents. It lets MCP-capable clients and Codex-style skills control the user's real Chrome browser through a local daemon and a Chrome extension.
 

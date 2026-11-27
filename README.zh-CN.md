@@ -1,6 +1,6 @@
 # OpenBridge
 
-[English README](./README.md)
+[产品主页与使用指南](https://60ke.github.io/openBridge/) · [English README](./README.md)
 
 OpenBridge 是一个本地浏览器桥接项目，用来让 AI Agent 控制用户真实的 Chrome 浏览器。它同时支持 MCP 客户端，也支持类似 Kimi WebBridge 的 skill + 本地 HTTP API 调用方式。
 
