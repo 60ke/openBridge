@@ -22,7 +22,9 @@ npx wrangler deploy
 
 ## 查看报表
 
-在 Cloudflare 控制台的 D1 中选择 `openbridge-page-stats`，打开 Studio。以下查询分别显示每日访问、访客来源国家或地区、各入口点击。
+打开 [中文统计面板](https://openbridge-page-stats.i505125461.workers.dev/dashboard)，使用用户名 `openbridge` 和管理员密码登录。可切换今天、近 7 天和近 30 天。跨天访客按每日去重人数累加。密码通过 Worker Secret `DASHBOARD_PASSWORD` 设置或轮换，在本目录执行 `npx wrangler secret put DASHBOARD_PASSWORD` 后输入随机密码。
+
+需要查询原始汇总表时，在 Cloudflare 控制台的 D1 中选择 `openbridge-page-stats`，打开 Studio。以下查询分别显示每日访问、访客来源国家或地区、各入口点击。
 
 ```sql
 SELECT * FROM daily_report;

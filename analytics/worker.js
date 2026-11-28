@@ -1,3 +1,5 @@
+import { dashboard } from "./dashboard.js";
+
 const origin = "https://60ke.github.io";
 const events = new Set([
   "page_view", "install", "guide", "repository", "installer", "signed_in",
@@ -6,7 +8,9 @@ const events = new Set([
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== "/event") return new Response(null, { status: 404 });
+    const path = new URL(request.url).pathname;
+    if (path === "/dashboard" || path === "/dashboard/") return dashboard(request, env);
+    if (path !== "/event") return new Response(null, { status: 404 });
     if (request.method !== "POST") return new Response(null, { status: 405 });
     if (request.headers.get("Origin") !== origin) return new Response(null, { status: 403 });
 

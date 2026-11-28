@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+  --ink: #16342a;
+  --green: #107052;
+  --muted: #52675d;
+  --line: #d6e2d9;
+  --mint: #90cbb0;
+  font: 16px/1.55 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: #f5f8f4; font-variant-numeric: tabular-nums }
+.wrap { width: min(1140px, 92%); margin: auto }
+header { background: #fff; border-bottom: 1px solid var(--line) }
+.top, .brand, .intro, nav, .panelhead, .legend, li div:first-child, .dates { display: flex; align-items: center }
+.top, .intro, .panelhead, li div:first-child, .dates { justify-content: space-between }
+.top { min-height: 68px }
+.brand { font-weight: 720; font-size: 21px; gap: 8px; letter-spacing: -.04em }
+.brand svg { width: 34px; height: 34px }
+a { color: var(--green); text-underline-offset: 4px }
+.top a { font-size: .9rem }
+main { padding: 38px 0 60px }
+h1, h2, p, ol { margin: 0 }
+h1 { font-size: clamp(1.85rem, 4vw, 2.65rem); letter-spacing: -.045em; line-height: 1.18 }
+h2 { font-size: 1.14rem }
+p, small, .dates, .axis, .legend { color: var(--muted) }
+p { font-size: .89rem; margin-top: 5px }
+nav { background: #e6eee7; border-radius: 8px; padding: 4px; gap: 3px }
+nav a { display: block; text-decoration: none; color: var(--muted); padding: 7px 13px; border-radius: 5px; font-size: .87rem }
+nav a[aria-current] { color: white; background: var(--green) }
+a:focus-visible, summary:focus-visible { outline: 2px solid #1963b2; outline-offset: 2px }
+.metrics, .bottom { display: grid; gap: 16px }
+.metrics { grid-template-columns: repeat(4, 1fr); margin: 24px 0 16px }
+.bottom { grid-template-columns: 1fr 1fr; align-items: start; margin-top: 16px }
+article, section { border: 1px solid var(--line); background: white; border-radius: 12px; padding: 22px }
+article h2 { font-size: .9rem; font-weight: 600 }
+article strong { display: block; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.4; letter-spacing: -.05em }
+article:first-child { background: #11583f; color: white; border-color: #11583f }
+article:first-child small { color: #d2ecdf }
+small, .dates, .axis, .legend { font-size: .78rem }
+.panelhead { gap: 12px; flex-wrap: wrap }
+.legend { gap: 6px }
+.legend b { width: 9px; height: 9px; border-radius: 2px; background: var(--green) }
+.legend b:nth-child(2) { background: var(--mint); margin-left: 9px }
+.plot { display: flex; height: 150px; margin: 20px 0 4px; gap: 10px }
+.axis { display: flex; flex-direction: column; justify-content: space-between; min-width: 22px }
+.bars { display: flex; align-items: end; justify-content: space-around; flex: 1; min-width: 0; gap: 2px; border-block: 1px solid var(--line); background: repeating-linear-gradient(to top,transparent 0,transparent calc(50% - 1px),#e7eee9 50%) }
+.pair { display: flex; height: 100%; flex: 1; align-items: end; justify-content: center; gap: 1px }
+.pair:hover { background: #e8f1ea }
+.pair i { width: 35%; max-width: 24px; background: var(--green); border-radius: 2px 2px 0 0 }
+.pair i + i { background: var(--mint) }
+.dates { padding-left: 32px }
+details { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px }
+summary { cursor: pointer; width: fit-content; color: var(--green); font-size: .87rem }
+table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: .92rem }
+td, th { text-align: right; border-bottom: 1px solid #e6eee8; padding: 8px 0 }
+td:first-child, th:first-child { text-align: left }
+th { font-size: .8rem; color: var(--muted); font-weight: 500 }
+ol { padding: 0; list-style: none; margin-top: 16px }
+li { margin-top: 11px; font-size: .92rem }
+.track { background: #e6eee7; margin-top: 5px; height: 5px; border-radius: 3px; overflow: hidden }
+.track i { display: block; height: 100%; background: var(--green) }
+.empty { padding: 18px 0 }
+@media (max-width: 720px) {
+  .intro { align-items: start; flex-direction: column; gap: 15px }
+  .metrics { grid-template-columns: repeat(2, 1fr); gap: 10px }
+  .bottom { grid-template-columns: 1fr }
+  article, section { padding: 16px }
+  main { padding-top: 26px }
+}
