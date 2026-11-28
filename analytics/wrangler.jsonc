@@ -1,0 +1,10 @@
+{
+  "name": "openbridge-page-stats",
+  "main": "worker.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "openbridge-page-stats", "database_id": "a3f5c09c-93a6-4591-a5f7-837b9cd3e126" }
+  ]
+}
