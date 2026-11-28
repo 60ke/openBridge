@@ -29,7 +29,8 @@ OpenBridge lets your AI agent operate the Chrome browser you use every day. Inst
 | Task | What to ask your agent |
 | --- | --- |
 | Read a signed-in page | “Open my project board at the URL below and list the tasks assigned to me.” Use the Chrome profile where you signed in. If the session has expired, sign in again and ask the agent to continue. |
-| Fill a form | “Fill in the event form using these details and stop before submitting so I can review it.” |
+| Fill a form | “Fill in the event form using these details and stop before submitting so I can review it.” [See the completed fields](./docs/images/form-fill.png) |
+| Operate an AI website | “Open my signed-in image generator, enter this prompt, send it, and show me the result.” [See the AI website example](./docs/images/ai-web.png) |
 | Capture a page | “Open this report, wait for the table to load, and export the page as a PDF.” Screenshots are also supported. |
 | Run JavaScript | In the popup, enable **Allow JavaScript Execution**, then ask: “On the example.com tab, use `browser_evaluate` to run `document.title` and return the result.” This permission is off by default. |
 
