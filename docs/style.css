@@ -17,12 +17,8 @@ h1 span { color: #15926c; }
 .hero p, .intro p { margin-top: 20px; color: var(--muted); }
 .actions { margin-top: 30px; flex-wrap: wrap; gap: 16px 22px; font-weight: 650; }
 .button { color: white; background: var(--green); padding: 11px 18px; border-radius: 8px; }
-figure { background: #102e29; padding: clamp(20px, 3vw, 36px); border-radius: 18px; color: #f0faf4; box-shadow: 0 12px 30px #11322616; }
-figcaption { gap: 10px; font-size: .85rem; color: #b8d9cd; }
-figure blockquote { margin: 20px 0; font-size: 1.2rem; }
-.example { border: 1px solid #527067; background: #20443c; border-radius: 9px; padding: 14px 20px; display: grid; }
-.example strong { font-family: Georgia, serif; font-size: 1.6rem; }
-.example code, .example small { color: #bedccc; }
+.product-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.product-shot figcaption { margin-top: 8px; font-size: .85rem; color: var(--muted); }
 .guide, .uses { border-top: 1px solid var(--line); padding: 52px 0; }
 .guide { display: grid; grid-template-columns: 1fr 2fr; gap: 8%; }
 h2 { font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.3; letter-spacing: -.04em; }

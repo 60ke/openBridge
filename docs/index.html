@@ -20,10 +20,7 @@
       <p>让 AI 在你日常使用的浏览器中打开网页、点击按钮、填写表单。需要读取页面里的数据时，还可以授权它执行 JavaScript。</p>
       <div class="actions"><a class="button" href="https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh">安装 Chrome 扩展 ↗</a><a href="#guide">连接我的 AI ↓</a></div>
     </div>
-    <figure><figcaption><img src="openbridge.svg" width="25" height="25" alt="">一次浏览器操作示例</figcaption>
-      <blockquote>“用 OpenBridge 打开 example.com，告诉我网页的标题。”</blockquote>
-      <div class="example"><small>Chrome 标签页</small><strong>Example Domain</strong><code>example.com</code></div>
-    </figure>
+    <figure class="product-shot"><a href="images/signed-in.png"><img src="images/signed-in.png" width="1280" height="800" alt="OpenBridge 在已登录的演示看板中读取了分配给当前账号的两项任务。"></a><figcaption>登录态复用演示 · 点击查看大图</figcaption></figure>
   </section>
   <section id="guide" class="guide">
     <div class="intro"><h2>第一次使用</h2><p>扩展负责操作网页，本机服务负责连接 AI 客户端。两者装在同一台电脑上。</p></div>
@@ -31,9 +28,9 @@
       <li><h3>在常用的 Chrome 中安装扩展</h3><p>用平时登录目标网站的 Chrome 个人资料打开 <a href="https://chromewebstore.google.com/detail/openbridge/mdoemfmcfdgoehpcnjiecocecjcmmblh">OpenBridge 商店页</a>，点击“添加至 Chrome”。可以在工具栏的扩展菜单中固定 OpenBridge，方便查看连接状态。</p></li>
       <li><h3>启动本机服务</h3><p>在 macOS 或 Linux 上准备好 Bash、Node.js 22 和 npm，然后在终端运行项目的<a href="https://github.com/60ke/openBridge/blob/master/install.sh">安装脚本</a>。脚本会构建并启动服务，同时安装 Codex 使用的 skill。</p>
       <pre><code>curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash</code></pre>
-      <p>点击 Chrome 工具栏的 OpenBridge 图标。看到 <b>Connected to local daemon</b> 和 <b>Authorized</b> 后即可连接客户端。</p></li>
+      <p>点击 Chrome 工具栏的 OpenBridge 图标。看到 <b>Connected to local daemon</b> 和 <b>Authorized</b> 后即可连接客户端。<a href="images/connection.png">查看连接状态截图</a></p></li>
       <li><h3>在 AI 客户端发出第一条指令</h3>
-        <p><b>Codex</b>　新开一个会话，输入下面这句话。看到 Chrome 打开标签页、Codex 回答“Example Domain”，就完成了第一次操作。</p>
+        <p><b>Codex</b>　新开一个会话，输入下面这句话。看到 Chrome 打开标签页、Codex 返回包含“Example Domain”的标题，就完成了第一次操作。</p>
         <blockquote>用 OpenBridge 打开 https://example.com，读出页面标题。</blockquote>
         <details><summary>使用支持 MCP 的客户端</summary><p>复制安装脚本最后输出的 <b>Optional MCP config</b> 到客户端的本地 MCP 配置中。它包含这台电脑上的实际路径和 API 端口。重新加载客户端，确认出现 OpenBridge 的浏览器工具，再发送上面的指令。</p></details>
       </li>
@@ -42,7 +39,7 @@
   <section class="uses"><h2>接下来可以试什么？</h2>
     <div class="cards">
       <article><h3>沿用网站登录状态</h3><p>先在同一 Chrome 个人资料里登录网站，再告诉 AI 要打开的网址。例如让它打开你的项目看板，列出页面上分配给你的任务。</p></article>
-      <article><h3>执行页面 JavaScript</h3><p>在扩展弹窗开启 <b>Allow JavaScript Execution</b>，再告诉 AI：“在刚才的示例页调用 browser_evaluate，执行 <code>document.title</code> 并返回结果。”这个权限默认关闭，用完可以关掉。</p></article>
+      <article><h3>执行页面 JavaScript</h3><p>在扩展弹窗开启 <b>Allow JavaScript Execution</b>，再告诉 AI：“在刚才的示例页调用 browser_evaluate，执行 <code>document.title</code> 并返回结果。”这个权限默认关闭，用完可以关掉。<a href="images/javascript.png">查看权限开关与执行示例</a></p></article>
       <article><h3>把页面保存为 PDF</h3><p>告诉 AI：“打开这篇文章的网址，等正文加载后导出 PDF。”也可以让它截取当前页面，把网页呈现出来的内容留作记录。</p></article>
     </div>
   </section>

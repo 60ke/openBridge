@@ -20,7 +20,9 @@ OpenBridge 让 AI 直接操作你日常使用的 Chrome。把扩展装在平时�
 
    > 用 OpenBridge 在新标签页打开 https://example.com，告诉我网页标题。
 
-   如果 Chrome 打开了网页，AI 回答 **Example Domain**，就完成了第一次操作。这个例子在 JavaScript 执行权限关闭时也能运行。
+   如果 Chrome 打开了网页，AI 返回的标题包含 **Example Domain**，就完成了第一次操作。这个例子在 JavaScript 执行权限关闭时也能运行。
+
+<img src="./docs/images/popup.png" width="320" alt="OpenBridge 扩展弹窗显示已连接并完成授权，JavaScript 执行开关处于关闭状态。">
 
 ## 在自己的网页上试一试
 

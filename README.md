@@ -20,7 +20,9 @@ OpenBridge lets your AI agent operate the Chrome browser you use every day. Inst
 
    > Use OpenBridge to open https://example.com in a new tab and tell me the page title.
 
-   Chrome should open the tab, and the agent should return **Example Domain**. This check works with JavaScript execution turned off.
+   Chrome should open the tab, and the agent should return a title containing **Example Domain**. This check works with JavaScript execution turned off.
+
+<img src="./docs/images/popup.png" width="320" alt="OpenBridge popup showing an authorized connection and JavaScript execution switched off.">
 
 ## Try it on your own pages
 
