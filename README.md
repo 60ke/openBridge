@@ -34,7 +34,7 @@ OpenBridge lets your AI agent operate the Chrome browser you use every day. Inst
 | Capture a page | “Open this report, wait for the table to load, and export the page as a PDF.” Screenshots are also supported. |
 | Run JavaScript | In the popup, enable **Allow JavaScript Execution**, then ask: “On the example.com tab, use `browser_evaluate` to run `document.title` and return the result.” This permission is off by default. |
 
-The agent can also find and group tabs, inspect accessibility snapshots, send keyboard shortcuts, upload files, and observe network events. Use **Pause AI Control** in the extension popup to pause browser operations. [Browser tools and arguments](./skills/openbridge-webbridge/SKILL.md.template) · [Privacy policy](./PRIVACY.md)
+The agent can also find and group tabs, inspect accessibility snapshots, send keyboard shortcuts, upload files, and observe network events. Use **Pause AI Control** in the extension popup to pause browser operations. [Browser tools and arguments](./skills/openbridge-webbridge/SKILL.md) · [Privacy policy](./PRIVACY.md)
 
 ## Connection and troubleshooting
 
@@ -48,6 +48,8 @@ The service starts at user login. Keep Chrome open. Use these commands to inspec
 ```
 
 Use `--no-start` or `--no-skill` to skip service registration or skill installation. Windows equivalents are `-NoStart` and `-NoSkill`. Pairing data lives in `~/.openbridge/data`.
+
+The default Windows executable is `%USERPROFILE%\.openbridge\bin\openbridge.exe`. Linux autostart uses a systemd user service.
 
 ## Build from source
 

@@ -3,7 +3,7 @@ import { defineConfig } from "wxt";
 export default defineConfig({
   manifest: {
     name: "OpenBridge",
-    description: "让 AI 操作你正在使用的 Chrome，沿用网站登录状态，点击、填写表单，并在授权后执行页面 JavaScript。",
+    description: "通过 OpenBridge 本机服务，让 AI 在已登录的 Chrome 中打开网页、填写表单和截图。可授权执行 JavaScript。",
     homepage_url: "https://60ke.github.io/openBridge/",
     version: "0.1.0",
     permissions: ["tabs", "activeTab", "debugger", "storage", "alarms", "tabGroups", "windows"],

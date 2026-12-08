@@ -34,7 +34,7 @@ OpenBridge 让 AI 直接操作你日常使用的 Chrome。把扩展装在平时�
 | 保存网页 | “打开这份报告，等表格加载完成后，把页面导出为 PDF。”也可以让 AI 截取页面。 |
 | 执行 JavaScript | 在扩展弹窗开启 **Allow JavaScript Execution**，再告诉 AI：“在刚才的 example.com 标签页调用 `browser_evaluate`，执行 `document.title` 并返回结果。”这项权限默认关闭。 |
 
-AI 还可以查找标签页、按任务分组、读取页面的无障碍快照、发送快捷键、上传文件和观察网络请求。需要暂停时，打开扩展弹窗里的 **Pause AI Control**。[浏览器工具及参数](./skills/openbridge-webbridge/SKILL.md.template) · [隐私政策](./PRIVACY.md)
+AI 还可以查找标签页、按任务分组、读取页面的无障碍快照、发送快捷键、上传文件和观察网络请求。需要暂停时，打开扩展弹窗里的 **Pause AI Control**。[浏览器工具及参数](./skills/openbridge-webbridge/SKILL.md) · [隐私政策](./PRIVACY.md)
 
 ## 连接方式与排查
 
@@ -48,6 +48,8 @@ Chrome 扩展连接运行在你电脑上的 OpenBridge 服务。Codex 技能通�
 ```
 
 安装器支持 `--no-start` 和 `--no-skill`。Windows 对应参数为 `-NoStart` 和 `-NoSkill`。用户配对数据存放在 `~/.openbridge/data`。
+
+Windows 的默认程序路径为 `%USERPROFILE%\.openbridge\bin\openbridge.exe`。Linux 自启动使用 systemd 用户服务。
 
 ## 源码开发
 
