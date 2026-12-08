@@ -9,14 +9,14 @@ OpenBridge lets your AI agent operate the Chrome browser you use every day. Inst
 ## Make your first browser request
 
 1. **Install the extension** in your usual Chrome profile. Keep Chrome open so the extension can connect.
-2. **Start the local service** on the same computer. On macOS or Linux with Bash, Node.js 22, and npm, run the following command. The installer builds OpenBridge, starts the daemon in the background, and installs the `openbridge-webbridge` skill for Codex. [View the installer](./install.sh)
+2. **Install the native service.** Run the following on macOS or Linux. The installer verifies the Go binary, installs the skill and registers a user service at login. On Windows download and run [install.ps1](./install.ps1) in PowerShell.
 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash
    ```
 
 3. **Check the connection.** Click OpenBridge in the Chrome toolbar. The popup should show **Connected to local daemon** and **Authorized**.
-4. **Ask your agent to open a page.** Start a new Codex chat. For a client that uses MCP over stdio, first copy the **Optional MCP config** printed by the installer into the client’s local MCP settings and reload the client. Then send this request:
+4. **Ask your agent to open a page.** Start a new Codex chat. For a client that uses MCP over stdio, first set the MCP command to the absolute executable path printed by the installer, with args ["mcp"] and reload the client. Then send this request:
 
    > Use OpenBridge to open https://example.com in a new tab and tell me the page title.
 
@@ -40,38 +40,23 @@ The agent can also find and group tabs, inspect accessibility snapshots, send ke
 
 The Chrome extension connects to a daemon on your computer. The Codex skill sends commands through its local HTTP API. MCP clients launch a stdio adapter that connects to the same daemon. The default WebSocket and HTTP ports are `10087` and `10088`, both on `127.0.0.1`.
 
-If the popup shows **Disconnected**, keep Chrome open and run the following from the default installation directory. Use `start` if the daemon is stopped, or `doctor` to diagnose a connection problem.
-
+The service starts at user login. Keep Chrome open. Use these commands to inspect the connection or remove autostart.
 ```bash
-cd "$HOME/.openbridge/repo"
-node packages/daemon/dist/cli/index.js status
+~/.openbridge/bin/openbridge doctor
+~/.openbridge/bin/openbridge logs
+~/.openbridge/bin/openbridge service uninstall
 ```
 
-From the same directory, use `node packages/daemon/dist/cli/index.js logs --follow` to watch the daemon log. The CLI also accepts `stop`, `restart`, and `reset-pairing`.
+Use `--no-start` or `--no-skill` to skip service registration or skill installation. Windows equivalents are `-NoStart` and `-NoSkill`. Pairing data lives in `~/.openbridge/data`.
 
-For scripts, read the active HTTP port from the running installation. From that same directory:
-
-```bash
-API_PORT="$(node -p "require('./.openbridge-data/runtime.json').apiPort")"
-curl -fsS "http://127.0.0.1:${API_PORT}/health"
-curl -fsS "http://127.0.0.1:${API_PORT}/command" \
-  -H 'Content-Type: application/json' \
-  -d '{"toolName":"browser_list_tabs","args":{}}'
-```
-
-## Install from source
+## Build from source
 
 ```bash
-git clone https://github.com/60ke/openBridge.git
-cd openBridge
-./install.sh
+go build -o openbridge ./cmd/openbridge
+./openbridge serve
 ```
 
-Use `--no-skill` to skip skill installation or `--no-start` to skip starting the daemon. The network installer also accepts `OPENBRIDGE_INSTALL_DIR`. Choose a dedicated directory because reinstalling replaces its contents.
-
-To develop the extension, run `pnpm install`, `pnpm typecheck`, and `pnpm build` from the repository root. In `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `packages/extension/.output/chrome-mv3`. Reload the extension after rebuilding.
-
-For a daemon-only installation via npm, use `npm install -g @openbridge-org/daemon` and run `openbridge serve` in a terminal. The Chrome extension and your client connection are set up separately.
+For extension development and the TypeScript distribution, see the [source installer](scripts/install-local.sh).
 
 ## Roadmap / TODO
 

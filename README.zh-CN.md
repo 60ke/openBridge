@@ -9,14 +9,14 @@ OpenBridge 让 AI 直接操作你日常使用的 Chrome。把扩展装在平时�
 ## 第一次用 AI 操作浏览器
 
 1. **安装扩展。** 在你常用的 Chrome 个人资料中安装 OpenBridge，保持浏览器打开。
-2. **启动本机服务。** 在同一台 macOS 或 Linux 电脑上准备好 Bash、Node.js 22 和 npm，然后在终端运行下面的命令。安装程序会构建 OpenBridge、在后台启动服务，并为 Codex 安装 `openbridge-webbridge` 技能。[查看安装脚本](./install.sh)
+2. **安装本机服务。** macOS 或 Linux 用户在终端运行下面的命令。安装器校验预编译 Go 程序、安装 Skill，并注册当前用户的登录自启动服务。Windows 用户下载并在 PowerShell 中运行 [install.ps1](./install.ps1)。
 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/60ke/openBridge/master/install.sh | bash
    ```
 
 3. **确认连接。** 点击 Chrome 工具栏里的 OpenBridge 图标。弹窗显示 **Connected to local daemon** 和 **Authorized**，表示浏览器已连上本机服务并完成授权。
-4. **让 AI 打开一个网页。** 在 Codex 里新开对话。如果你使用通过 stdio 接入 MCP 的客户端，先把安装程序输出的 **Optional MCP config** 加入客户端的本地 MCP 配置，重新加载客户端。然后发送下面这句话：
+4. **让 AI 打开一个网页。** 在 Codex 里新开对话。如果你使用通过 stdio 接入 MCP 的客户端，先把安装器输出的可执行文件绝对路径填入 MCP 的 command 字段，并设置 args 为 ["mcp"]，重新加载客户端。然后发送下面这句话：
 
    > 用 OpenBridge 在新标签页打开 https://example.com，告诉我网页标题。
 
@@ -40,38 +40,23 @@ AI 还可以查找标签页、按任务分组、读取页面的无障碍快照�
 
 Chrome 扩展连接运行在你电脑上的 OpenBridge 服务。Codex 技能通过本地 HTTP API 发送操作指令；MCP 客户端则启动一个 stdio 适配器，连接同一服务。WebSocket 默认端口为 `10087`，HTTP 默认端口为 `10088`，都监听 `127.0.0.1`。
 
-如果扩展弹窗显示 **Disconnected**，请保持 Chrome 打开，在默认安装目录中检查服务状态。如果服务已停止，把下面命令中的 `status` 换成 `start`。需要查看连接诊断时换成 `doctor`。
-
+服务随当前用户登录启动。保持 Chrome 打开，用以下命令检查连接或关闭自启动。
 ```bash
-cd "$HOME/.openbridge/repo"
-node packages/daemon/dist/cli/index.js status
+~/.openbridge/bin/openbridge doctor
+~/.openbridge/bin/openbridge logs
+~/.openbridge/bin/openbridge service uninstall
 ```
 
-在同一目录运行 `node packages/daemon/dist/cli/index.js logs --follow` 可查看实时日志。命令行也支持 `stop`、`restart` 和 `reset-pairing`。
+安装器支持 `--no-start` 和 `--no-skill`。Windows 对应参数为 `-NoStart` 和 `-NoSkill`。用户配对数据存放在 `~/.openbridge/data`。
 
-如果要编写脚本，可以在同一目录读取当前服务实际使用的 HTTP 端口，检查健康状态并列出标签页。
-
-```bash
-API_PORT="$(node -p "require('./.openbridge-data/runtime.json').apiPort")"
-curl -fsS "http://127.0.0.1:${API_PORT}/health"
-curl -fsS "http://127.0.0.1:${API_PORT}/command" \
-  -H 'Content-Type: application/json' \
-  -d '{"toolName":"browser_list_tabs","args":{}}'
-```
-
-## 从源码安装与开发
+## 源码开发
 
 ```bash
-git clone https://github.com/60ke/openBridge.git
-cd openBridge
-./install.sh
+go build -o openbridge ./cmd/openbridge
+./openbridge serve
 ```
 
-使用 `--no-skill` 可以跳过技能安装，使用 `--no-start` 可以跳过服务启动。网络安装还支持用 `OPENBRIDGE_INSTALL_DIR` 指定安装目录。请使用专门的目录，重新安装会替换其中的内容。
-
-开发扩展时，在仓库根目录依次运行 `pnpm install`、`pnpm typecheck` 和 `pnpm build`。打开 `chrome://extensions`，开启**开发者模式**，选择**加载已解压的扩展程序**，指向 `packages/extension/.output/chrome-mv3`。重新构建后，在扩展管理页点击重新加载。
-
-如果只想通过 npm 安装本机服务，可以运行 `npm install -g @openbridge-org/daemon`，然后在终端运行 `openbridge serve`。Chrome 扩展和客户端连接需要单独配置。
+扩展及 TypeScript 版本的开发流程见 [源码安装脚本](scripts/install-local.sh)。
 
 ## Roadmap / TODO
 

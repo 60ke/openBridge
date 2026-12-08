@@ -1,0 +1,337 @@
+[
+  {
+    "name": "browser_list_tabs",
+    "description": "List all open browser tabs with group information. Use this to see which tabs belong to which session",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "browser_new_tab",
+    "description": "Open a new browser tab. Always provide sessionId and a descriptive groupTitle so the tab is organized under a labeled group that can be bulk-cleaned later. Use close_session to close all tabs for a session when done",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "groupTitle": {
+          "type": "string"
+        },
+        "groupColor": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_select_tab",
+    "description": "Switch to a specific browser tab by ID. If this tab belongs to a new task, pass sessionId and groupTitle to assign it to a session group",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "tabId": {
+          "type": "number"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "groupTitle": {
+          "type": "string"
+        },
+        "groupColor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tabId"
+      ]
+    }
+  },
+  {
+    "name": "browser_navigate",
+    "description": "Navigate to a URL, optionally in a new tab with page load waiting",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "newTab": {
+          "type": "boolean"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "groupTitle": {
+          "type": "string"
+        },
+        "groupColor": {
+          "type": "string"
+        },
+        "waitUntil": {},
+        "timeoutMs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    }
+  },
+  {
+    "name": "browser_snapshot",
+    "description": "Capture an accessibility snapshot of the current page",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "mode": {},
+        "maxNodes": {
+          "type": "number"
+        },
+        "includeHidden": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_click",
+    "description": "Click an element on the page by CSS selector or snapshot ref",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "selector": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_fill",
+    "description": "Fill a form field with a value",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "selector": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "selector",
+        "value"
+      ]
+    }
+  },
+  {
+    "name": "browser_type",
+    "description": "Type text into the currently focused element",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "browser_send_keys",
+    "description": "Send keyboard shortcuts or special keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "keys"
+      ]
+    }
+  },
+  {
+    "name": "browser_screenshot",
+    "description": "Take a screenshot of the current page",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "browser_evaluate",
+    "description": "Evaluate a JavaScript expression in the page context",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expression": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expression"
+      ]
+    }
+  },
+  {
+    "name": "browser_close_tab",
+    "description": "Close a specific browser tab by ID",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "tabId": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "tabId"
+      ]
+    }
+  },
+  {
+    "name": "browser_close_session",
+    "description": "Close all tabs managed by a session and clean up the session group. Only tabs belonging to this session are closed — other tabs and the browser window remain open",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "closeTabs": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sessionId"
+      ]
+    }
+  },
+  {
+    "name": "browser_find_tab",
+    "description": "Find browser tabs by URL, title, or session",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "urlContains": {
+          "type": "string"
+        },
+        "titleContains": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "activate": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_mouse_click",
+    "description": "Click at viewport coordinates using CDP mouse events",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "button": {},
+        "clickCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  {
+    "name": "browser_key_type",
+    "description": "Type text using CDP insertText for more reliable input",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "browser_upload",
+    "description": "Upload files to a file input element",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "selector": {
+          "type": "string"
+        },
+        "paths": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "selector",
+        "paths"
+      ]
+    }
+  },
+  {
+    "name": "browser_save_as_pdf",
+    "description": "Export the current page as PDF",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "printBackground": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_close_all_managed_tabs",
+    "description": "Close all browser tabs that were opened or controlled by the extension. Use this to clean up leftover tabs when a task is done, regardless of session",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "browser_network",
+    "description": "Observe network requests (start/get/clear)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {},
+        "limit": {
+          "type": "number"
+        }
+      }
+    }
+  }
+]

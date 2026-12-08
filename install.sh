@@ -1,94 +1,66 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_SOURCE="${BASH_SOURCE[0]:-$0}"
-SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_SOURCE")" && pwd)"
-LOCAL_INSTALLER="$SCRIPT_DIR/scripts/install-local.sh"
-
-OPENBRIDGE_REPO="${OPENBRIDGE_REPO:-60ke/openBridge}"
-OPENBRIDGE_REF="${OPENBRIDGE_REF:-master}"
-OPENBRIDGE_INSTALL_ROOT="${OPENBRIDGE_INSTALL_ROOT:-$HOME/.openbridge}"
-OPENBRIDGE_INSTALL_DIR="${OPENBRIDGE_INSTALL_DIR:-$OPENBRIDGE_INSTALL_ROOT/repo}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[0;33m'
-CYAN='\033[0;36m'
-NC='\033[0m'
-
-info()  { echo -e "${CYAN}==>${NC} $*"; }
-ok()    { echo -e "${GREEN}  ✓${NC} $*"; }
-warn()  { echo -e "${YELLOW}  ⚠${NC} $*"; }
-fail()  { echo -e "${RED}  ✗${NC} $*"; }
-
-usage() {
-  cat <<EOF
-Usage:
-  ./install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/${OPENBRIDGE_REPO}/${OPENBRIDGE_REF}/install.sh | bash
-
-Options:
-  --no-skill   Build and start OpenBridge, but skip skill installation
-  --no-start   Build and install skill, but do not start the daemon
-  -h, --help   Show this help
-
-Environment:
-  OPENBRIDGE_REPO          GitHub repo, default ${OPENBRIDGE_REPO}
-  OPENBRIDGE_REF           Git ref to install, default ${OPENBRIDGE_REF}
-  OPENBRIDGE_INSTALL_ROOT  Base install dir, default ${OPENBRIDGE_INSTALL_ROOT}
-  OPENBRIDGE_INSTALL_DIR   Repo checkout dir, default ${OPENBRIDGE_INSTALL_DIR}
-EOF
-}
-
+start=1
+skill=1
 for arg in "$@"; do
   case "$arg" in
-    -h|--help)
-      usage
-      exit 0
-      ;;
+    --no-start) start=0 ;;
+    --no-skill) skill=0 ;;
+    --help|-h) echo "Usage: install.sh [--no-start] [--no-skill]"; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
-
-if [[ -f "$LOCAL_INSTALLER" && -d "$SCRIPT_DIR/packages" && -d "$SCRIPT_DIR/skills" ]]; then
-  exec bash "$LOCAL_INSTALLER" "$@"
+case "$(uname -s)" in Linux) platform=linux ;; Darwin) platform=darwin ;; *) exit 1 ;; esac
+case "$(uname -m)" in x86_64) arch=amd64 ;; arm64|aarch64) arch=arm64 ;; *) echo "Unsupported architecture" >&2; exit 1 ;; esac
+umask 077
+root="${OPENBRIDGE_INSTALL_ROOT:-$HOME/.openbridge}"
+legacy="${OPENBRIDGE_INSTALL_DIR:-$root/repo}"
+data="${OPENBRIDGE_DATA_DIR:-$HOME/.openbridge/data}"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+archive="openbridge-$platform-$arch.tar.gz"
+release="${OPENBRIDGE_RELEASE_BASE:-https://github.com/60ke/openBridge/releases/latest/download}"
+curl -fsSL "$release/$archive" -o "$tmp/$archive"
+curl -fsSL "$release/SHA256SUMS" -o "$tmp/SHA256SUMS"
+(
+ cd "$tmp"
+ awk -v name="$archive" '$2 == name {print; found++} END {if(found!=1)exit 1}' SHA256SUMS > selected
+ if command -v sha256sum >/dev/null; then sha256sum -c selected; else shasum -a 256 -c selected; fi
+ tar -xzf "$archive" openbridge SKILL.md
+)
+mkdir -p "$root/bin" "$data"
+if [[ ! -e "$data/pairing.json" && -f "$legacy/.openbridge-data/pairing.json" ]]; then
+  install -m 600 "$legacy/.openbridge-data/pairing.json" "$data/pairing.json"
 fi
-
-if ! command -v curl >/dev/null 2>&1; then
-  fail "curl is required for network installation"
-  exit 1
+# An earlier installation can survive both closing the terminal and removing Node
+# from PATH. Verify the recorded process belongs to this checkout before stopping it.
+if [[ "$start" == 1 && -r "$legacy/.openbridge-data/runtime.json" ]]; then
+  pid="$(sed -nE 's/.*"pid"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$legacy/.openbridge-data/runtime.json")"
+  if [[ "$pid" =~ ^[1-9][0-9]*$ ]]; then
+    process="$(ps -p "$pid" -o command= || true)"
+    case "$process" in
+      *"node $legacy/packages/daemon/dist/cli/index.js serve"*|*"node $legacy/packages/daemon/dist/cli/index.js" )
+        kill -TERM "$pid"
+        for _ in {1..30}; do kill -0 "$pid" 2>/dev/null || break; sleep .2; done
+        if kill -0 "$pid" 2>/dev/null; then echo "Legacy daemon still running" >&2; exit 1; fi ;;
+    esac
+  fi
 fi
-
-if ! command -v tar >/dev/null 2>&1; then
-  fail "tar is required for network installation"
-  exit 1
+staged="$(mktemp "$root/bin/.openbridge.XXXXXXXX")"
+install -m 755 "$tmp/openbridge" "$staged"
+mv -f "$staged" "$root/bin/openbridge"
+if [[ "$skill" == 1 ]]; then
+  for cfg in "${CODEX_HOME:-$HOME/.codex}" "$HOME/.agents"; do
+    [[ "$cfg" != "$HOME/.agents" || -d "$cfg" ]] || continue
+    mkdir -p "$cfg/skills/openbridge-webbridge"
+    install -m 644 "$tmp/SKILL.md" "$cfg/skills/openbridge-webbridge/SKILL.md"
+  done
 fi
-
-ARCHIVE_URL="https://github.com/${OPENBRIDGE_REPO}/archive/refs/heads/${OPENBRIDGE_REF}.tar.gz"
-TMP_DIR="$(mktemp -d)"
-ARCHIVE_PATH="$TMP_DIR/openbridge.tar.gz"
-EXTRACT_DIR="$TMP_DIR/extract"
-mkdir -p "$EXTRACT_DIR"
-
-cleanup() {
-  rm -rf "$TMP_DIR"
-}
-trap cleanup EXIT
-
-info "Downloading OpenBridge from ${ARCHIVE_URL}..."
-curl -fsSL "$ARCHIVE_URL" -o "$ARCHIVE_PATH"
-
-info "Extracting archive..."
-tar -xzf "$ARCHIVE_PATH" -C "$EXTRACT_DIR"
-
-SOURCE_DIR="$(find "$EXTRACT_DIR" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-if [[ -z "$SOURCE_DIR" || ! -f "$SOURCE_DIR/scripts/install-local.sh" ]]; then
-  fail "Downloaded archive does not contain a valid OpenBridge installer"
-  exit 1
+if [[ "$start" == 1 ]]; then
+  "$root/bin/openbridge" service install
+  for _ in {1..20}; do "$root/bin/openbridge" status && break; sleep .5; done
+  "$root/bin/openbridge" status >/dev/null
 fi
-
-mkdir -p "$(dirname "$OPENBRIDGE_INSTALL_DIR")"
-rm -rf "$OPENBRIDGE_INSTALL_DIR"
-mv "$SOURCE_DIR" "$OPENBRIDGE_INSTALL_DIR"
-ok "OpenBridge downloaded to $OPENBRIDGE_INSTALL_DIR"
-
-exec bash "$OPENBRIDGE_INSTALL_DIR/scripts/install-local.sh" "$@"
+echo "OpenBridge executable: $root/bin/openbridge"
+echo "MCP: configure that absolute executable with argument mcp."
